@@ -513,3 +513,46 @@ footer p:last-child { text-align: right; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* Animated cartoon doctor illustrations inside card avatars */
+.avatar svg.doctor-illustration {
+  width: 100%;
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+}
+
+.subtle-float {
+  transform-origin: 60px 65px;
+  animation: doctorFloat 3.6s ease-in-out infinite;
+}
+
+.subtle-wave {
+  transform-origin: 90px 80px;
+  animation: doctorWave 2.8s ease-in-out infinite;
+}
+
+.doctor-card:nth-child(2n) .subtle-float {
+  animation-delay: -1.1s;
+}
+
+.doctor-card:nth-child(3n) .subtle-float {
+  animation-delay: -2.2s;
+}
+
+@keyframes doctorFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-2.5px);
+  }
+}
+
+@keyframes doctorWave {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+  50% {
+    transform: rotate(-6deg);
+  }
+}

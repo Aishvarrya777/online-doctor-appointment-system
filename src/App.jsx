@@ -1,10 +1,32 @@
 import { useState, useEffect, useRef } from "react";
 import doctors from "./data/doctors";
+import { supabase } from "./lib/supabaseClient";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
 import DoctorCard from "./components/DoctorCard";
 import BookingModal from "./components/BookingModal";
 import MyAppointments from "./components/MyAppointments";
+
+const doctorById = new Map(doctors.map((d) => [d.id, d]));
+
+function mapRowToAppointment(row) {
+  const doc = doctorById.get(Number(row.doctor_id));
+  return {
+    id: row.id,
+    doctorId: Number(row.doctor_id),
+    doctor: doc?.name || `Doctor #${row.doctor_id}`,
+    hospital: doc?.hospital || "",
+    date: row.appointment_date,
+    slot: row.slot,
+    name: row.patient_name,
+    phone: row.phone,
+    email: row.email,
+    gender: row.gender || "",
+    dob: row.dob || "",
+    age: row.age ?? "",
+    status: row.status || "confirmed",
+  };
+}
 
 function App() {
   const [search, setSearch] = useState("");
@@ -13,18 +35,31 @@ function App() {
   const [sundayOnly, setSundayOnly] = useState(false);
   const [selected, setSelected] = useState(null);
   const [toast, setToast] = useState("");
+  const [appointments, setAppointments] = useState([]);
   const toastTimer = useRef(null);
-  const [appointments, setAppointments] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("appointments") || "[]");
-    } catch {
-      return [];
-    }
-  });
 
   useEffect(() => {
-    localStorage.setItem("appointments", JSON.stringify(appointments));
-  }, [appointments]);
+    let active = true;
+
+    async function loadAppointments() {
+      const { data, error } = await supabase
+        .from("appointments")
+        .select("*")
+        .order("id", { ascending: true });
+
+      if (!active) return;
+      if (error) {
+        showToast("Could not load appointments: " + error.message);
+        return;
+      }
+      setAppointments((data || []).map(mapRowToAppointment));
+    }
+
+    loadAppointments();
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     return () => {
@@ -48,16 +83,44 @@ function App() {
       (!sundayOnly || d.sunday)
   );
 
-  function handleConfirm(details) {
-    setAppointments((prev) => [
-      ...prev,
-      { id: Date.now() % 100000, ...details },
-    ]);
+  async function handleConfirm(details) {
+    const payload = {
+      doctor_id: details.doctorId,
+      patient_name: details.name,
+      phone: details.phone,
+      email: details.email,
+      gender: details.gender || null,
+      dob: details.dob || null,
+      age: details.age === "" ? null : Number(details.age),
+      appointment_date: details.date,
+      slot: details.slot,
+      status: "confirmed",
+    };
+
+    const { data, error } = await supabase
+      .from("appointments")
+      .insert([payload])
+      .select()
+      .single();
+
+    if (error) {
+      showToast("Booking failed: " + error.message);
+      return;
+    }
+
+    setAppointments((prev) => [...prev, mapRowToAppointment(data)]);
     setSelected(null);
     showToast("Appointment confirmed with " + details.doctor);
   }
 
-  function handleCancel(id) {
+  async function handleCancel(id) {
+    const { error } = await supabase.from("appointments").delete().eq("id", id);
+
+    if (error) {
+      showToast("Could not cancel appointment: " + error.message);
+      return;
+    }
+
     setAppointments((prev) => prev.filter((a) => a.id !== id));
     showToast("Appointment cancelled");
   }
