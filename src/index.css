@@ -1,0 +1,198 @@
+/* ---------- Theme colours ---------- */
+:root {
+  --primary: #0b3c5d;
+  --accent: #f58220;
+  --background: #f1f6fa;
+  --text: #222222;
+  --white: #ffffff;
+  --shadow: 0 4px 10px rgba(0, 0, 0, 0.15);
+  --radius: 8px;
+}
+
+html { scroll-behavior: smooth; }
+
+body {
+  margin: 0;
+  padding-top: 60px;
+  font-family: Arial, sans-serif;
+  background: var(--background);
+  color: var(--text);
+}
+
+.section {
+  max-width: 1000px;
+  margin: auto;
+  padding: 40px 20px;
+  scroll-margin-top: 60px;
+}
+
+h2 {
+  color: var(--primary);
+  border-bottom: 3px solid var(--accent);
+  display: inline-block;
+}
+
+/* ---------- Navbar (fixed + flexbox) ---------- */
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  box-sizing: border-box;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 15px 30px;
+  background: var(--primary);
+  box-shadow: var(--shadow);
+}
+
+.logo { color: var(--accent); font-size: 22px; font-weight: bold; text-decoration: none; }
+.navbar nav a { color: var(--white); text-decoration: none; font-weight: bold; margin-left: 20px; }
+.navbar nav a:hover { color: var(--accent); }
+
+/* ---------- Hero ---------- */
+.hero {
+  background: linear-gradient(135deg, var(--primary), #1f7a8c);
+  color: var(--white);
+  text-align: center;
+  padding: 90px 20px;
+}
+
+.hero h1 { font-size: 38px; }
+
+/* ---------- Buttons and inputs ---------- */
+button {
+  background: var(--accent);
+  color: var(--white);
+  border: none;
+  padding: 10px 18px;
+  border-radius: var(--radius);
+  font-weight: bold;
+  cursor: pointer;
+}
+
+button:hover { opacity: 0.85; }
+button:disabled { background: #c7cdd9; cursor: not-allowed; }
+
+.ghost {
+  background: var(--white);
+  color: var(--primary);
+  border: 2px solid var(--primary);
+}
+
+input, select {
+  padding: 8px;
+  border: 1px solid #b8c4dc;
+  border-radius: 5px;
+  box-sizing: border-box;
+}
+
+/* ---------- Filters and doctor cards ---------- */
+.filters { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 15px 0; }
+.check { display: flex; align-items: center; gap: 6px; }
+
+.doctor-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+}
+
+.doctor-card {
+  background: var(--white);
+  border-top: 5px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 15px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  margin: auto;
+  border-radius: 50%;
+  background: var(--primary);
+  color: var(--white);
+  font-size: 28px;
+  line-height: 64px;
+}
+
+.doctor-card h3 { margin: 10px 0 0; color: var(--primary); }
+.doctor-card p { margin: 4px 0; font-size: 14px; }
+.spec { color: var(--accent); font-weight: bold; }
+
+.badge {
+  display: inline-block;
+  background: #e0f3e8;
+  color: #1b7a43;
+  padding: 3px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  margin: 6px 0;
+}
+
+/* ---------- Booking pop-up ---------- */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 200;
+}
+
+.modal {
+  background: var(--white);
+  padding: 25px;
+  border-radius: var(--radius);
+  width: 90%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.slots { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.slot {
+  background: var(--white);
+  color: var(--primary);
+  border: 2px solid var(--primary);
+  padding: 6px 10px;
+}
+
+.slot.active { background: var(--primary); color: var(--white); }
+.slot:disabled { background: #e3e6ec; color: #999; border-color: #ccc; }
+
+.modal-actions { display: flex; gap: 10px; margin-top: 10px; }
+
+/* ---------- Table, footer, toast ---------- */
+table { width: 100%; background: var(--white); border-collapse: collapse; box-shadow: var(--shadow); }
+th, td { border: 1px solid #ccd6e8; padding: 10px; text-align: center; }
+th { background: var(--primary); color: var(--white); }
+
+.footer { background: var(--primary); color: var(--white); text-align: center; padding: 20px; }
+
+.toast {
+  position: fixed;
+  bottom: 30px;
+  right: 30px;
+  background: var(--primary);
+  color: var(--white);
+  border-left: 5px solid var(--accent);
+  padding: 15px 20px;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  z-index: 300;
+}
+
+/* ---------- Mobile ---------- */
+@media (max-width: 768px) {
+  .hero h1 { font-size: 26px; }
+  .navbar { padding: 12px 15px; }
+  .navbar nav a { margin-left: 10px; font-size: 14px; }
+  th, td { padding: 6px; font-size: 13px; }
+}
