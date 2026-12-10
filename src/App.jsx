@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import doctors from "./data/doctors";
 import Navbar from "./components/Navbar";
 import Hero from "./components/Hero";
@@ -13,38 +13,52 @@ function App() {
   const [sundayOnly, setSundayOnly] = useState(false);
   const [selected, setSelected] = useState(null);
   const [toast, setToast] = useState("");
-  const [appointments, setAppointments] = useState(
-    () => JSON.parse(localStorage.getItem("appointments") || "[]")
-  );
+  const toastTimer = useRef(null);
+  const [appointments, setAppointments] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("appointments") || "[]");
+    } catch {
+      return [];
+    }
+  });
 
-  // save appointments so they survive a page refresh
   useEffect(() => {
     localStorage.setItem("appointments", JSON.stringify(appointments));
   }, [appointments]);
 
+  useEffect(() => {
+    return () => {
+      if (toastTimer.current) clearTimeout(toastTimer.current);
+    };
+  }, []);
+
   function showToast(message) {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
     setToast(message);
-    setTimeout(() => setToast(""), 3000);
+    toastTimer.current = setTimeout(() => setToast(""), 3000);
   }
 
   const specialities = [...new Set(doctors.map((d) => d.speciality))];
 
-  // apply all filters together
-  const filtered = doctors.filter((d) =>
-    (d.name + d.speciality).toLowerCase().includes(search.toLowerCase()) &&
-    (speciality === "all" || d.speciality === speciality) &&
-    (gender === "all" || d.gender === gender) &&
-    (!sundayOnly || d.sunday)
+  const filtered = doctors.filter(
+    (d) =>
+      (d.name + d.speciality).toLowerCase().includes(search.toLowerCase()) &&
+      (speciality === "all" || d.speciality === speciality) &&
+      (gender === "all" || d.gender === gender) &&
+      (!sundayOnly || d.sunday)
   );
 
   function handleConfirm(details) {
-    setAppointments([...appointments, { id: Date.now() % 100000, ...details }]);
+    setAppointments((prev) => [
+      ...prev,
+      { id: Date.now() % 100000, ...details },
+    ]);
     setSelected(null);
     showToast("Appointment confirmed with " + details.doctor);
   }
 
   function handleCancel(id) {
-    setAppointments(appointments.filter((a) => a.id !== id));
+    setAppointments((prev) => prev.filter((a) => a.id !== id));
     showToast("Appointment cancelled");
   }
 
@@ -53,20 +67,34 @@ function App() {
       <Navbar />
       <Hero />
 
-      <section id="doctors" className="section">
-        <h2>Meet Our Doctors</h2>
+      <section id="doctors">
+        <div className="section-heading">
+          <div>
+            <span className="section-kicker">Our specialists</span>
+            <h2>Meet our doctors</h2>
+          </div>
+          <p id="count">Total Doctors: {filtered.length}</p>
+        </div>
 
         <div className="filters">
-          <input
-            type="text"
-            placeholder="Search doctor or speciality"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
-          <select value={speciality} onChange={(e) => setSpeciality(e.target.value)}>
+          <div className="search-field">
+            <span>⌕</span>
+            <input
+              type="text"
+              placeholder="Search doctor or speciality"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
+          <select
+            value={speciality}
+            onChange={(e) => setSpeciality(e.target.value)}
+          >
             <option value="all">All Specialities</option>
             {specialities.map((s) => (
-              <option key={s} value={s}>{s}</option>
+              <option key={s} value={s}>
+                {s}
+              </option>
             ))}
           </select>
           <select value={gender} onChange={(e) => setGender(e.target.value)}>
@@ -84,8 +112,6 @@ function App() {
           </label>
         </div>
 
-        <p>Total Doctors: {filtered.length}</p>
-
         <div className="doctor-grid">
           {filtered.length === 0 ? (
             <p>No doctors found.</p>
@@ -97,13 +123,22 @@ function App() {
         </div>
       </section>
 
-      <section id="appointments" className="section">
-        <h2>My Appointments</h2>
+      <section id="appointments">
+        <div className="section-heading">
+          <div>
+            <span className="section-kicker">Your schedule</span>
+            <h2>My appointments</h2>
+          </div>
+        </div>
         <MyAppointments appointments={appointments} onCancel={handleCancel} />
       </section>
 
-      <footer className="footer">
-        <p>&copy; 2026 CareConnect. All rights reserved.</p>
+      <footer>
+        <a href="#top" className="footer-brand">
+          <span className="logo-mark">+</span>CareConnect
+        </a>
+        <p>Thoughtful care, simply booked.</p>
+        <p>&copy; 2026 CareConnect</p>
       </footer>
 
       {selected && (
@@ -115,7 +150,11 @@ function App() {
         />
       )}
 
-      {toast && <div className="toast">{toast}</div>}
+      {toast && (
+        <div className="toast" role="status">
+          {toast}
+        </div>
+      )}
     </div>
   );
 }
